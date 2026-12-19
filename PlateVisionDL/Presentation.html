@@ -1,0 +1,110 @@
+<!doctype html><meta charset=utf-8><title>PlateVision | LPBlur</title><style>
+body{margin:0;background:#edf3f5;color:#153044;font:18px/1.55 Arial}section{box-sizing:border-box;margin:2em auto;padding:3vw;max-width:1080px;background:white;break-after:page}h1{font-size:2em;line-height:1.15}b,small{color:#007770}small{letter-spacing:2px;font-weight:bold}img{display:block;max-width:100%;max-height:65vh;margin:auto}table{border-collapse:collapse;width:100%;font-size:85%}td,th{padding:.46em;text-align:right;border:0;border-bottom:1px solid #ccd}tr:nth-child(even){background:#edf7f6}th:first-child{text-align:left}@media print{section{margin:0;padding:1em}body{font-size:14px;background:white}section:last-child{break-after:auto}}</style><section><small>PLATEVISION　 /　 LPBLUR　 /　 01</small><h1>Does grayscale enhancement make plates easier to read?</h1><p>Image Processing Course Project · December 2026</p><p><b>1,000 paired images · 7 filters + Residual U-Net · 37 manually transcribed plates</b></p>The highest mean SSIM came from Residual U-Net. The Residual U-Net achieved 0.7010 SSIM and 24.21 dB. Read the OCR scores separately because they cover only the annotated subset.<p>Source: Gong et al., <a href="https://github.com/haoyGONG/LPDGAN">A Dataset and Model for Realistic License Plate Deblurring</a>, IJCAI 2024.</p></section><section><small>PLATEVISION　 /　 LPBLUR　 /　 02</small><h1>A controlled comparison</h1><p>We sampled 1,000 unique filenames from 10,408 matching pairs using seed 27. Each blurred image and its same-name reference went through identical grayscale conversion and area resizing from 350 × 150 to 224 × 112. Resizing changes character proportions.</p><p>Each transform received the original blurred grayscale frame. We fixed its parameters without a test-set search. For each method we averaged pixel MSE, PSNR in dB and SSIM across 1,000 pairs. Higher PSNR and SSIM indicate closer agreement with the sharp image.</p><p>The archive did not supply weather labels. Mean input intensity below 80 defined a dark subset of 414 images. Plate colour can also lower intensity.</p></section><section><small>PLATEVISION　 /　 LPBLUR　 /　 03</small><h1>Contrast and restoration</h1><p><b>Histogram equalization</b> spreads intensities globally. It exaggerates noise and changed the tone of dark plates substantially.</p><p><b>CLAHE</b> limits local histogram peaks (clip 2, grid 8 × 4). It helps isolate strokes but can amplify background texture.</p><p><b>Gamma 0.65</b> lifts shadows and can compress bright differences.</p><p><b>Unsharp masking</b> adds one copy of the high-frequency residual (σ 1.5). It can strengthen strokes or create halos.</p><p><b>Wiener deconvolution</b> regularizes inversion with K = 0.045 and a horizontal five-pixel kernel. Other blur directions can produce ringing.</p></section><section><small>PLATEVISION　 /　 LPBLUR　 /　 04</small><h1>Noise and character edges</h1><p><b>Gaussian smoothing</b> (3 × 3, σ 0.8) attenuates rapid fluctuations. <b>Median filtering</b> (3 × 3) suppresses isolated outliers but can erase thin strokes.</p><p>Gaussian reduced the mean high-frequency residual error in flat reference regions from 0.569 to 0.509. Its edge error increased from 4.432 to 4.448. None of the classical filters improved mean gradient agreement over the input.</p><p>On dark images Gaussian raised mean SSIM from 0.7168 to 0.7193. Gamma brightened the images but reduced SSIM to 0.5953. Fidelity to an already dark reference may reward preserving darkness.</p></section><section><small>PLATEVISION　 /　 LPBLUR　 /　 05</small><h1>Mean performance</h1><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>PSNR</th>
+      <th>SSIM</th>
+      <th>MSE</th>
+      <th>edge_error</th>
+      <th>flat_error</th>
+      <th>OCR %</th>
+    </tr>
+    <tr>
+      <th>method</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Input</th>
+      <td>23.0197</td>
+      <td>0.6051</td>
+      <td>553.6676</td>
+      <td>4.4324</td>
+      <td>0.5690</td>
+      <td>10.3604</td>
+    </tr>
+    <tr>
+      <th>HE</th>
+      <td>11.7572</td>
+      <td>0.3757</td>
+      <td>5740.0333</td>
+      <td>6.8535</td>
+      <td>1.4395</td>
+      <td>6.3063</td>
+    </tr>
+    <tr>
+      <th>CLAHE</th>
+      <td>18.0718</td>
+      <td>0.5202</td>
+      <td>1107.2418</td>
+      <td>4.9900</td>
+      <td>0.9927</td>
+      <td>16.6667</td>
+    </tr>
+    <tr>
+      <th>Gamma</th>
+      <td>16.5694</td>
+      <td>0.5389</td>
+      <td>1473.5736</td>
+      <td>4.7498</td>
+      <td>0.6513</td>
+      <td>5.4054</td>
+    </tr>
+    <tr>
+      <th>Unsharp</th>
+      <td>22.8777</td>
+      <td>0.5947</td>
+      <td>562.3926</td>
+      <td>4.4380</td>
+      <td>0.8412</td>
+      <td>13.0631</td>
+    </tr>
+    <tr>
+      <th>Wiener</th>
+      <td>22.9217</td>
+      <td>0.5939</td>
+      <td>561.1395</td>
+      <td>4.4402</td>
+      <td>0.8104</td>
+      <td>12.1622</td>
+    </tr>
+    <tr>
+      <th>Gaussian</th>
+      <td>23.0386</td>
+      <td>0.6065</td>
+      <td>552.7260</td>
+      <td>4.4478</td>
+      <td>0.5095</td>
+      <td>10.8108</td>
+    </tr>
+    <tr>
+      <th>Median</th>
+      <td>23.0339</td>
+      <td>0.6063</td>
+      <td>553.2274</td>
+      <td>4.4721</td>
+      <td>0.5428</td>
+      <td>10.8108</td>
+    </tr>
+    <tr>
+      <th>Residual U-Net</th>
+      <td>24.2140</td>
+      <td>0.7010</td>
+      <td>407.2387</td>
+      <td>3.8686</td>
+      <td>0.7748</td>
+      <td>32.4324</td>
+    </tr>
+  </tbody>
+</table><p>Edge error is mean absolute gradient magnitude disagreement. Flat error compares high-frequency residuals where reference gradient magnitude is below 3. Both are lower when closer to the reference. Residual U-Net SSIM change from Input was +0.0959.</p></section><section><small>PLATEVISION　 /　 LPBLUR　 /　 06</small><h1>Visual comparison · grab1406</h1><img src='results/examples/grab1406.png' alt='Baseline, eight methods and reference'></section><section><small>PLATEVISION　 /　 LPBLUR　 /　 07</small><h1>Can we read the six slots?</h1><p>Otsu thresholding, column valleys and connected components segment a fixed crop. Cosine similarity compares each slot to synthetic font templates. The Chinese province symbol is omitted. This assumes a standard plate layout.</p><p>Of the first 40 sharp images, 37 received manual labels. Three ambiguous or differently formatted cases were excluded. The original yielded <b>23/222</b> correct positions. CLAHE yielded <b>37/222</b>. Residual U-Net yielded 72/222, with 1 exact sequences.</p><p>Blur can merge strokes and shift segmentation boundaries. The sample is small and labels are unofficial. The results support a limited improvement in slot recognition. Reliable identification remains unresolved.</p></section><section><small>PLATEVISION　 /　 LPBLUR　 /　 08</small><h1>Demonstration and conclusion</h1><p>Run python gui.py to compare all filters side by side. Open PlateVision.ipynb, change index in Section 2 and run the comparison cell. Compare a dark frame with a brighter one. Inspect the predictions in Section 4 and the paired examples in Section 5.</p><p><b>Choose the metric for the task.</b> Mean SSIM was 0.6051 for Input, 0.6065 for Gaussian and 0.7010 for Residual U-Net. Recognition remains limited. A plausible restored stroke may be an error.</p><p>Future work should use independently verified labels, estimate motion direction and validate segmentation on a separate development sample.</p></section><section><small>PLATEVISION　 /　 TRAINING</small><h1>How the network learned</h1>
+ <p>A small U-Net predicts a correction to the blurred image. Skip connections concatenate matching encoder features with upsampled decoder features. A separate residual connection adds the correction to the input.</p>
+ <p>We used 7,000 training and 1,000 validation pairs outside the 1,000 test pairs. File names and exact file hashes were disjoint. Repeated vehicle identities cannot be ruled out.</p>
+ <p>Adam, learning rate 0.001, batch 64, 30 epochs. Aligned 48 × 48 training crops and full-frame validation. We selected epoch 27 by minimum validation loss (0.11006), combining L1 with 0.2 × (1 − block SSIM).</p>
+ <img style="max-height:29vh" src="results/training.png"></section><script>let i=0,a=[...document.querySelectorAll('section')];function show(){a.forEach((s,j)=>s.hidden=i!==j);scrollTo(0,0)}onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){i=Math.max(0,Math.min(a.length-1,i+(e.key==='ArrowRight'?1:-1)));show()}};onbeforeprint=()=>a.forEach(s=>s.hidden=false);onafterprint=show;show()</script>
